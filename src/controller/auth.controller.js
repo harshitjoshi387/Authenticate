@@ -31,11 +31,23 @@ import { config } from "dotenv";
         password:hashedpassword,
     })
 
-    const token = jwt.sign({
+    const accessToken = jwt.sign({
+        id:user._id,
+
+    }, config.JWT_SECRET,{
+        expiresIn:"15m"
+    })
+    const refreshToken = jwt.sign({
         id:user._id,
 
     }, config.JWT_SECRET,{
         expiresIn:"7d"
+    })
+    res.cookie("refreshToken",refreshToken,{
+        httpOnly:true,
+        secure:true,
+        samesite:"strict",
+        maxAge:7*24*60*60*1000
     })
     res.status(201).json({
         message:"user created successfully ",
@@ -44,7 +56,7 @@ import { config } from "dotenv";
             email:user.email,
 
         },
-        token
+       accessToken
     })
 }
 export async function getMe(req,res) {
